@@ -1,0 +1,110 @@
+/* ESTILOS GENERALES */
+
+body {
+    background: #17191f;
+    color: #eeeeee;
+    font-family: Arial, sans-serif;
+    max-width: 700px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+h1 {
+    color: #e58b35;
+}
+
+/* FORMULARIO */
+
+.formulario {
+    display: flex;
+    gap: 8px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    background: #292d36;
+    color: white;
+}
+
+button {
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    background: #e58b35;
+    color: #17191f;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* CONTADOR */
+
+#contador {
+    color: #e58b35;
+    font-weight: bold;
+}
+
+/* MINIATURAS */
+
+.miniatura {
+    background: #292d36;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.eliminar {
+    background: #a63e3e;
+    color: white;
+    flex-shrink: 0;
+}
+
+/* ELIMINAR COLECCIÓN */
+
+.zona-eliminar {
+    margin-top: 25px;
+    border-top: 1px solid #3a3e48;
+    padding-top: 20px;
+}
+
+.eliminar-todo {
+    background: #8b2929;
+    color: white;
+}
+
+/* DISEÑO PARA MÓVILES */
+
+@media (max-width: 500px) {
+
+    body {
+        margin: 15px auto;
+        padding: 15px;
+    }
+
+    .formulario {
+        flex-direction: column;
+    }
+
+    .formulario input,
+    .formulario button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .miniatura {
+        padding: 12px;
+    }
+
+}
