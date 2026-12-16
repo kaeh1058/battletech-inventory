@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi colección BattleTech</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="js/script.js" defer></script>
+
+</head>
+
+<body>
+
+    <h1>Mi colección BattleTech</h1>
+
+    <p>Inventario personal de miniaturas</p>
+
+    <div class="formulario">
+
+        <input
+            id="nombre"
+            type="text"
+            placeholder="Nombre del mech..."
+        >
+
+        <button onclick="anadirMiniatura()">
+            Añadir
+        </button>
+
+    </div>
+
+    <h2>Mis miniaturas</h2>
+
+    <p id="contador">Miniaturas registradas: 0</p>
+
+    <div id="coleccion"></div>
+
+    <div class="zona-eliminar">
+
+        <button
+            class="eliminar-todo"
+            onclick="eliminarColeccion()"
+        >
+            Eliminar toda la colección
+        </button>
+
+    </div>
+
+</body>
+</html>
