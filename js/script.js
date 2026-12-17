@@ -25,13 +25,28 @@ function mostrar() {
 
     const contador = document.getElementById("contador");
 
+    const busqueda = document.getElementById("busqueda");
+
+    const textoBusqueda = busqueda.value.trim().toLowerCase();
+
     coleccion.innerHTML = "";
 
     contador.textContent =
         "Miniaturas registradas: " + miniaturas.length;
 
+    let encontradas = 0;
 
     miniaturas.forEach((nombre, indice) => {
+
+        const coincide = nombre.toLowerCase().includes(textoBusqueda);
+
+        if (!coincide) {
+
+            return;
+
+        }
+
+        encontradas = encontradas + 1;
 
         const elemento = document.createElement("div");
 
@@ -60,6 +75,18 @@ function mostrar() {
         coleccion.appendChild(elemento);
 
     });
+
+    if (textoBusqueda !== "" && encontradas === 0) {
+
+        const mensaje = document.createElement("p");
+
+        mensaje.className = "sin-resultados";
+
+        mensaje.textContent = "No se han encontrado miniaturas.";
+
+        coleccion.appendChild(mensaje);
+
+    }
 
 }
 

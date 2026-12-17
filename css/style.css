@@ -65,6 +65,18 @@ button:hover {
     overflow-wrap: anywhere;
 }
 
+.buscador {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px 0 4px;
+}
+
+.sin-resultados {
+    margin-top: 12px;
+    color: #b8b8b8;
+}
+
 .eliminar {
     background: #a63e3e;
     color: white;
