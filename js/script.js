@@ -1,8 +1,36 @@
+// GENERAR IDENTIFICADORES ÚNICOS
+
+function generarId() {
+
+    return crypto.randomUUID();
+
+}
+
+
 // CARGAR DATOS GUARDADOS
 
-let miniaturas = JSON.parse(
+const datosGuardados = JSON.parse(
     localStorage.getItem("miniaturas")
 ) || [];
+
+let miniaturas = datosGuardados.map((miniatura) => {
+
+    // Si el dato antiguo es un texto, lo convertimos en objeto
+
+    if (typeof miniatura === "string") {
+
+        return {
+            id: generarId(),
+            nombre: miniatura
+        };
+
+    }
+
+    // Si ya es un objeto, lo conservamos
+
+    return miniatura;
+
+});
 
 
 // GUARDAR DATOS
@@ -36,9 +64,9 @@ function mostrar() {
 
     let encontradas = 0;
 
-    miniaturas.forEach((nombre, indice) => {
+    miniaturas.forEach((miniatura) => {
 
-        const coincide = nombre.toLowerCase().includes(textoBusqueda);
+        const coincide = miniatura.nombre.toLowerCase().includes(textoBusqueda);
 
         if (!coincide) {
 
@@ -54,7 +82,7 @@ function mostrar() {
 
         const texto = document.createElement("span");
 
-        texto.textContent = nombre;
+        texto.textContent = miniatura.nombre;
 
         const boton = document.createElement("button");
 
@@ -64,7 +92,7 @@ function mostrar() {
 
         boton.onclick = function() {
 
-            eliminarMiniatura(indice);
+            eliminarMiniatura(miniatura.id);
 
         };
 
@@ -101,7 +129,13 @@ function anadirMiniatura() {
 
     if (nombre === "") return;
 
-    miniaturas.push(nombre);
+    miniaturas.push({
+
+        id: generarId(),
+
+        nombre: nombre
+
+    });
 
     guardar();
 
@@ -114,7 +148,7 @@ function anadirMiniatura() {
 
 // ELIMINAR UNA MINIATURA
 
-function eliminarMiniatura(indice) {
+function eliminarMiniatura(id) {
 
     const confirmar = confirm(
         "¿Seguro que quieres eliminar esta miniatura?"
@@ -122,7 +156,11 @@ function eliminarMiniatura(indice) {
 
     if (!confirmar) return;
 
-    miniaturas.splice(indice, 1);
+    miniaturas = miniaturas.filter((miniatura) => {
+
+        return miniatura.id !== id;
+
+    });
 
     guardar();
 
@@ -154,6 +192,15 @@ function eliminarColeccion() {
     guardar();
 
     mostrar();
+
+}
+
+
+// GUARDAR LA CONVERSIÓN DE LOS DATOS ANTIGUOS
+
+if (datosGuardados.some((miniatura) => typeof miniatura === "string")) {
+
+    guardar();
 
 }
 
