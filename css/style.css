@@ -16,13 +16,18 @@ h1 {
 /* FORMULARIO */
 
 .formulario {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
+    align-items: start;
+    width: 100%;
 }
 
-input {
-    flex: 1;
+.formulario input,
+.formulario select {
+    width: 100%;
     min-width: 0;
+    box-sizing: border-box;
     padding: 12px;
     border-radius: 6px;
     border: none;
@@ -30,18 +35,23 @@ input {
     color: white;
 }
 
-button {
-    padding: 12px;
-    border-radius: 6px;
-    border: none;
-    background: #e58b35;
-    color: #17191f;
-    cursor: pointer;
-    font-weight: bold;
+.formulario #nombre {
+    grid-column: span 2;
 }
 
-button:hover {
-    opacity: 0.85;
+.formulario #variante {
+    grid-column: span 2;
+}
+
+.formulario #faccion {
+    grid-column: span 2;
+}
+
+.formulario .boton-imagen,
+.formulario button {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
 }
 
 /* CONTADOR */
@@ -54,22 +64,60 @@ button:hover {
 /* MINIATURAS */
 
 .miniatura {
-    background: #292d36;
-    padding: 15px;
-    margin-top: 12px;
-    border-radius: 8px;
+    background: #222630;
+    border: 1px solid #3a414e;
+    border-left: 4px solid #e58b35;
+    padding: 18px;
+    margin-top: 14px;
+    border-radius: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 20px;
     overflow-wrap: anywhere;
+    transition: border-color 0.2s, background 0.2s;
 }
+
+.miniatura:hover {
+    background: #292f3b;
+    border-color: #e58b35;
+}
+
+.informacion-miniatura {
+    flex: 1;
+    min-width: 0;
+}
+
+.informacion-miniatura h3 {
+    color: #e58b35;
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.informacion-miniatura p {
+    margin: 5px 0;
+    color: #c5cad3;
+    font-size: 14px;
+}
+
+/* BUSCADOR */
 
 .buscador {
     display: block;
     width: 100%;
     box-sizing: border-box;
     margin: 16px 0 4px;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #3a414e;
+    background: #292d36;
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.buscador::placeholder {
+    color: #858b96;
 }
 
 .sin-resultados {
@@ -106,17 +154,113 @@ button:hover {
     }
 
     .formulario {
-        flex-direction: column;
+        grid-template-columns: 1fr 1fr;
     }
 
-    .formulario input,
+    .formulario #nombre,
+    .formulario #variante,
+    .formulario #faccion,
+    .formulario .boton-imagen,
     .formulario button {
-        width: 100%;
-        box-sizing: border-box;
+        grid-column: span 2;
     }
 
     .miniatura {
-        padding: 12px;
+        padding: 14px;
+        align-items: flex-start;
     }
 
+    .informacion-miniatura h3 {
+        font-size: 18px;
+    }
+
+    .informacion-miniatura p {
+        font-size: 13px;
+    }
+}
+
+.miniatura .eliminar {
+    align-self: center;
+}
+
+/* SELECTOR DE FOTOGRAFÍAS */
+
+.boton-imagen {
+    display: inline-block;
+    padding: 12px;
+    border-radius: 6px;
+    background: #292d36;
+    color: #eeeeee;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.boton-imagen:hover {
+    background: #3a414e;
+}
+
+/* FOTOGRAFÍAS DE MINIATURAS */
+
+.imagen-miniatura {
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e58b35;
+    flex-shrink: 0;
+}
+
+#vista-previa {
+    display: none;
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #e58b35;
+    background: #222630;
+    margin-top: 10px;
+}
+
+/* ACCIONES DE CADA MINIATURA */
+
+.acciones-miniatura {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.editar-imagen {
+    background: #3a5268;
+    color: white;
+    font-size: 13px;
+}
+
+/* BOTÓN DE SELECCIÓN DE CARPETA */
+
+.boton-carpeta {
+    background: #3a5268;
+    color: white;
+    font-size: 13px;
+}
+
+/* ESTILO GENERAL DE LOS BOTONES */
+
+button {
+    padding: 12px;
+    border-radius: 6px;
+    border: none;
+    background: #e58b35;
+    color: #17191f;
+    cursor: pointer;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+button:hover {
+    opacity: 0.85;
 }

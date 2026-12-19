@@ -21,14 +21,62 @@
 
     <div class="formulario">
 
-        <input
-            id="nombre"
-            type="text"
-            placeholder="Nombre del mech..."
-        >
+        <input id="nombre" type="text" placeholder="Nombre del mech...">
+
+        <input id="variante" type="text" placeholder="Variante (ej. AS7-D)">
+
+        <select id="tonelaje">
+
+            <option value="">Tonelaje...</option>
+            <option value="20">20 toneladas</option>
+            <option value="25">25 toneladas</option>
+            <option value="30">30 toneladas</option>
+            <option value="35">35 toneladas</option>
+            <option value="40">40 toneladas</option>
+            <option value="45">45 toneladas</option>
+            <option value="50">50 toneladas</option>
+            <option value="55">55 toneladas</option>
+            <option value="60">60 toneladas</option>
+            <option value="65">65 toneladas</option>
+            <option value="70">70 toneladas</option>
+            <option value="75">75 toneladas</option>
+            <option value="80">80 toneladas</option>
+            <option value="85">85 toneladas</option>
+            <option value="90">90 toneladas</option>
+            <option value="95">95 toneladas</option>
+            <option value="100">100 toneladas</option>
+
+        </select>
+
+        <select id="clase">
+
+            <option value="">Clase...</option>
+            <option value="Ligero">Ligero</option>
+            <option value="Medio">Medio</option>
+            <option value="Pesado">Pesado</option>
+            <option value="Asalto">Asalto</option>
+
+        </select>
+
+        <input id="faccion" type="text" placeholder="Facción...">
+
+        <label for="imagen" class="boton-imagen">
+            Elegir fotografía
+
+        </label>
+
+        <button type="button" class="boton-carpeta" onclick="seleccionarCarpetaImagenes()">
+            Seleccionar carpeta
+        </button>
+
+        <input id="imagen" type="file" accept="image/jpeg, image/png, image/webp" onchange="previsualizarImagen()"
+            hidden>
+
+        <img id="vista-previa" alt="Vista previa de la miniatura"
+            style="display: none; max-width: 200px; margin-top: 10px;">
 
         <button onclick="anadirMiniatura()">
-            Añadir
+            Añadir miniatura
         </button>
 
     </div>
@@ -37,26 +85,18 @@
 
     <p id="contador">Miniaturas registradas: 0</p>
 
-    <input
-        id="busqueda"
-        class="buscador"
-        type="search"
-        placeholder="Buscar miniatura..."
-        oninput="mostrar()"
-    >
+    <input id="busqueda" class="buscador" type="search" placeholder="Buscar miniatura..." oninput="mostrar()">
 
     <div id="coleccion"></div>
 
     <div class="zona-eliminar">
 
-        <button
-            class="eliminar-todo"
-            onclick="eliminarColeccion()"
-        >
+        <button class="eliminar-todo" onclick="eliminarColeccion()">
             Eliminar toda la colección
         </button>
 
     </div>
 
 </body>
+
 </html>
