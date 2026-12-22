@@ -13,6 +13,31 @@ h1 {
     color: #e58b35;
 }
 
+/* CABECERA Y COPIAS DE SEGURIDAD */
+
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.cabecera h1 {
+    margin: 0;
+}
+
+.zona-copias {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.zona-copias button {
+    font-size: 12px;
+    padding: 9px 12px;
+}
+
 /* FORMULARIO */
 
 .formulario {

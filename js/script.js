@@ -10,6 +10,40 @@ function generarId() {
 
 let carpetaImagenes = null;
 
+let miniaturaEnEdicion = null;
+
+// BASE DE DATOS PARA RECORDAR LA CARPETA
+
+function abrirBaseDatos() {
+
+    return new Promise((resolve, reject) => {
+
+        const solicitud = indexedDB.open("BattleTechInventory", 1);
+
+        solicitud.onupgradeneeded = function () {
+
+            const db = solicitud.result;
+
+            db.createObjectStore("carpetas");
+
+        };
+
+        solicitud.onsuccess = function () {
+
+            resolve(solicitud.result);
+
+        };
+
+        solicitud.onerror = function () {
+
+            reject(solicitud.error);
+
+        };
+
+    });
+
+}
+
 // CARGAR DATOS GUARDADOS
 
 const datosGuardados = JSON.parse(
@@ -47,6 +81,14 @@ function guardar() {
 
 }
 
+// FORMATEAR FECHAS
+function formatearFecha(fecha) {
+
+    const partes = fecha.split("-");
+
+    return partes[2] + "/" + partes[1] + "/" + partes[0];
+
+}
 
 // MOSTRAR MINIATURAS Y ACTUALIZAR CONTADOR
 
@@ -161,6 +203,22 @@ function mostrar() {
 
         }
 
+        // FECHA DE INICIO DE PINTURA
+
+        if (miniatura.fechaInicio) {
+            const fechaInicio = document.createElement("p");
+            fechaInicio.textContent = "Inicio de pintura: " + formatearFecha(miniatura.fechaInicio);
+            informacion.appendChild(fechaInicio);
+        }
+
+        // FECHA DE FINALIZACIÓN DE PINTURA
+
+        if (miniatura.fechaFin) {
+            const fechaFin = document.createElement("p");
+            fechaFin.textContent = "Fin de pintura: " + formatearFecha(miniatura.fechaFin);
+            informacion.appendChild(fechaFin);
+        }
+
         // ZONA DE ACCIONES
 
         const acciones = document.createElement("div");
@@ -186,6 +244,21 @@ function mostrar() {
 
         acciones.appendChild(botonImagen);
 
+        // BOTÓN EDITAR MINIATURA
+
+        const botonEditar = document.createElement("button");
+
+        botonEditar.className = "editar-miniatura";
+
+        botonEditar.textContent = "Editar";
+
+        botonEditar.onclick = function () {
+
+            editarMiniatura(miniatura.id);
+
+        };
+
+        acciones.appendChild(botonEditar);
 
         // BOTÓN ELIMINAR
 
@@ -230,6 +303,69 @@ function mostrar() {
 
 }
 
+// EDITAR MINIATURA
+
+function editarMiniatura(id) {
+
+    const miniatura = miniaturas.find(function (elemento) {
+        return elemento.id === id;
+    });
+
+    if (!miniatura) return;
+
+    miniaturaEnEdicion = id;
+
+    // CARGAR DATOS EN EL FORMULARIO
+
+    document.getElementById("nombre").value = miniatura.nombre;
+
+    document.getElementById("variante").value = miniatura.variante || "";
+
+    document.getElementById("tonelaje").value = miniatura.tonelaje || "";
+
+    document.getElementById("clase").value = miniatura.clase || "";
+
+    document.getElementById("faccion").value = miniatura.faccion || "";
+
+    document.getElementById("fecha-inicio").value = miniatura.fechaInicio || "";
+
+    document.getElementById("fecha-fin").value = miniatura.fechaFin || "";
+
+    // CAMBIAR TEXTO DEL BOTÓN
+
+    document.getElementById("boton-anadir").textContent = "Guardar cambios";
+
+    document.getElementById("boton-cancelar").hidden = false;
+
+}
+
+// CANCELAR EDICIÓN
+function cancelarEdicion() {
+
+    // SALIR DEL MODO EDICIÓN
+    miniaturaEnEdicion = null;
+
+    // RESTABLECER TEXTO DEL BOTÓN
+    document.getElementById("boton-anadir").textContent = "Añadir miniatura";
+
+    // OCULTAR BOTÓN CANCELAR
+    document.getElementById("boton-cancelar").hidden = true;
+
+    // LIMPIAR FORMULARIO
+    document.getElementById("nombre").value = "";
+    document.getElementById("variante").value = "";
+    document.getElementById("tonelaje").value = "";
+    document.getElementById("clase").value = "";
+    document.getElementById("faccion").value = "";
+    document.getElementById("fecha-inicio").value = "";
+    document.getElementById("fecha-fin").value = "";
+    document.getElementById("imagen").value = "";
+
+    // OCULTAR VISTA PREVIA
+    document.getElementById("vista-previa").style.display = "none";
+
+}
+
 // MOSTRAR VISTA PREVIA DE LA FOTOGRAFÍA
 
 function previsualizarImagen() {
@@ -250,17 +386,43 @@ function previsualizarImagen() {
 
 }
 
-// SELECCIONAR CARPETA DE IMÁGENES
+// SELECCIONAR Y RECORDAR CARPETA DE IMÁGENES
 
 async function seleccionarCarpetaImagenes() {
 
     try {
 
+        // SELECCIONAR CARPETA
+
         carpetaImagenes = await window.showDirectoryPicker({
             mode: "readwrite"
         });
 
-        alert("Carpeta de imágenes seleccionada correctamente.");
+        // ABRIR BASE DE DATOS
+
+        const db = await abrirBaseDatos();
+
+        // GUARDAR IDENTIFICADOR DE LA CARPETA
+
+        const transaccion = db.transaction("carpetas", "readwrite");
+
+        const almacen = transaccion.objectStore("carpetas");
+
+        almacen.put(carpetaImagenes, "images");
+
+        // ESPERAR A QUE SE GUARDE
+
+        await new Promise((resolve, reject) => {
+
+            transaccion.oncomplete = resolve;
+
+            transaccion.onerror = () => reject(transaccion.error);
+
+        });
+
+        db.close();
+
+        alert("Carpeta de imágenes seleccionada y guardada correctamente.");
 
     } catch (error) {
 
@@ -276,18 +438,83 @@ async function seleccionarCarpetaImagenes() {
 
 }
 
+// RECUPERAR CARPETA DE IMÁGENES AL INICIAR
+
+async function recuperarCarpetaImagenes() {
+
+    try {
+
+        // ABRIR BASE DE DATOS
+
+        const db = await abrirBaseDatos();
+
+        // BUSCAR CARPETA GUARDADA
+
+        const transaccion = db.transaction("carpetas", "readonly");
+
+        const almacen = transaccion.objectStore("carpetas");
+
+        const solicitud = almacen.get("images");
+
+        const carpeta = await new Promise((resolve, reject) => {
+
+            solicitud.onsuccess = () => resolve(solicitud.result);
+
+            solicitud.onerror = () => reject(solicitud.error);
+
+        });
+
+        db.close();
+
+        // COMPROBAR SI EXISTE UNA CARPETA GUARDADA
+
+        if (!carpeta) return;
+
+        // COMPROBAR PERMISOS
+
+        let permiso = await carpeta.queryPermission({
+            mode: "readwrite"
+        });
+
+        if (permiso !== "granted") {
+
+            permiso = await carpeta.requestPermission({
+                mode: "readwrite"
+            });
+
+        }
+
+        // ACTIVAR CARPETA
+
+        if (permiso === "granted") {
+
+            carpetaImagenes = carpeta;
+
+        }
+
+    } catch (error) {
+
+        console.error("Error recuperando la carpeta:", error);
+
+    }
+
+}
+
 // GUARDAR FOTOGRAFÍA EN LA CARPETA IMAGES
 
 async function guardarImagen(archivo) {
 
-    // COMPROBAR QUE HAY UNA CARPETA SELECCIONADA
-
+    // RECUPERAR CARPETA SI NO ESTÁ DISPONIBLE
     if (!carpetaImagenes) {
+        await recuperarCarpetaImagenes();
+    }
 
-        alert("Primero debes seleccionar la carpeta de imágenes.");
+    // COMPROBAR QUE HAY UNA CARPETA SELECCIONADA
+    if (!carpetaImagenes) {
+        alert("Selecciona la carpeta images para guardar las fotografías.");
+        await seleccionarCarpetaImagenes();
 
-        return null;
-
+        if (!carpetaImagenes) return null;
     }
 
     // COMPROBAR FORMATO
@@ -369,6 +596,10 @@ async function anadirMiniatura() {
 
     const faccion = document.getElementById("faccion").value.trim();
 
+    const fechaInicio = document.getElementById("fecha-inicio").value;
+
+    const fechaFin = document.getElementById("fecha-fin").value;
+
     const campoImagen = document.getElementById("imagen");
 
     const archivo = campoImagen.files[0];
@@ -397,32 +628,62 @@ async function anadirMiniatura() {
 
     }
 
+    // COMPROBAR SI ESTAMOS EDITANDO
 
-    // CREAR LA MINIATURA
+    if (miniaturaEnEdicion) {
 
-    miniaturas.push({
+        const miniatura = miniaturas.find((item) => item.id === miniaturaEnEdicion);
 
-        id: generarId(),
+        if (!miniatura) return;
 
-        nombre: nombre,
+        miniatura.nombre = nombre;
+        miniatura.variante = variante;
+        miniatura.tonelaje = tonelaje;
+        miniatura.clase = clase;
+        miniatura.faccion = faccion;
+        miniatura.fechaInicio = fechaInicio;
+        miniatura.fechaFin = fechaFin;
 
-        variante: variante,
+        if (rutaImagen) {
+            miniatura.imagen = rutaImagen;
+        }
 
-        tonelaje: tonelaje,
+    } else {
 
-        clase: clase,
+        // CREAR UNA MINIATURA NUEVA
 
-        faccion: faccion,
+        miniaturas.push({
+            id: generarId(),
+            nombre: nombre,
+            variante: variante,
+            tonelaje: tonelaje,
+            clase: clase,
+            faccion: faccion,
+            imagen: rutaImagen,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        });
 
-        imagen: rutaImagen
+    }
 
-    });
-
+    console.log("Miniaturas antes de guardar:", miniaturas);
+    console.log("Cantidad:", miniaturas.length);
+    console.log("Editando:", miniaturaEnEdicion);
 
     // GUARDAR DATOS
 
     guardar();
 
+    // SALIR DEL MODO EDICIÓN
+
+    miniaturaEnEdicion = null;
+
+    // RESTABLECER TEXTO DEL BOTÓN
+
+    document.getElementById("boton-anadir").textContent = "Añadir miniatura";
+
+    // OCULTAR BOTÓN CANCELAR
+    document.getElementById("boton-cancelar").hidden = true;
 
     // LIMPIAR FORMULARIO
 
@@ -435,6 +696,10 @@ async function anadirMiniatura() {
     document.getElementById("clase").value = "";
 
     document.getElementById("faccion").value = "";
+
+    document.getElementById("fecha-inicio").value = "";
+
+    document.getElementById("fecha-fin").value = "";
 
     campoImagen.value = "";
 
@@ -545,6 +810,145 @@ function eliminarColeccion() {
 
 }
 
+// EXPORTAR COLECCIÓN
+function exportarColeccion() {
+
+    // CONVERTIR LA COLECCIÓN A JSON
+    const datos = JSON.stringify(miniaturas, null, 4);
+
+    // CREAR ARCHIVO
+    const archivo = new Blob(
+        [datos],
+        { type: "application/json" }
+    );
+
+    // CREAR ENLACE DE DESCARGA
+    const enlace = document.createElement("a");
+
+    enlace.href = URL.createObjectURL(archivo);
+
+    enlace.download = "battletech-inventory-backup.json";
+
+    // INICIAR DESCARGA
+    enlace.click();
+
+    // LIBERAR RECURSOS
+    URL.revokeObjectURL(enlace.href);
+
+}// EXPORTAR COLECCIÓN
+function exportarColeccion() {
+
+    // CONVERTIR LA COLECCIÓN A JSON
+    const datos = JSON.stringify(miniaturas, null, 4);
+
+    // CREAR ARCHIVO
+    const archivo = new Blob(
+        [datos],
+        { type: "application/json" }
+    );
+
+    // CREAR ENLACE DE DESCARGA
+    const enlace = document.createElement("a");
+
+    enlace.href = URL.createObjectURL(archivo);
+
+    enlace.download = "battletech-inventory-backup.json";
+
+    // INICIAR DESCARGA
+    enlace.click();
+
+    // LIBERAR RECURSOS
+    URL.revokeObjectURL(enlace.href);
+
+}
+
+// IMPORTAR COLECCIÓN
+async function importarColeccion(event) {
+
+    const archivo = event.target.files[0];
+
+    if (!archivo) return;
+
+    try {
+
+        // LEER ARCHIVO JSON
+        const contenido = await archivo.text();
+
+        // CONVERTIR JSON A ARRAY
+        const datos = JSON.parse(contenido);
+
+        // COMPROBAR QUE ES UN ARRAY
+        if (!Array.isArray(datos)) {
+            throw new Error("El archivo no contiene una colección válida.");
+        }
+
+        // COMPROBAR QUE LAS MINIATURAS TIENEN LOS DATOS NECESARIOS
+        const valido = datos.every((miniatura) =>
+            miniatura &&
+            typeof miniatura === "object" &&
+            typeof miniatura.id === "string" &&
+            miniatura.id.trim() !== "" &&
+            typeof miniatura.nombre === "string" &&
+            (miniatura.variante === undefined || typeof miniatura.variante === "string") &&
+            (miniatura.tonelaje === undefined || typeof miniatura.tonelaje === "string") &&
+            (miniatura.clase === undefined || typeof miniatura.clase === "string") &&
+            (miniatura.faccion === undefined || typeof miniatura.faccion === "string") &&
+            (miniatura.imagen === undefined || typeof miniatura.imagen === "string") &&
+            (miniatura.fechaInicio === undefined ||
+                typeof miniatura.fechaInicio === "string") &&
+            (miniatura.fechaFin === undefined ||
+                typeof miniatura.fechaFin === "string")
+        );
+
+        const fechasValidas = datos.every((miniatura) => {
+            return ["fechaInicio", "fechaFin"].every((campo) => {
+                const fecha = miniatura[campo];
+
+                if (fecha === undefined || fecha === "") {
+                    return true;
+                }
+
+                if (typeof fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+                    return false;
+                }
+
+                const [anyo, mes, dia] = fecha.split("-").map(Number);
+
+                const fechaReal = new Date(Date.UTC(anyo, mes - 1, dia));
+
+                return fechaReal.getUTCFullYear() === anyo &&
+                    fechaReal.getUTCMonth() === mes - 1 &&
+                    fechaReal.getUTCDate() === dia;
+            });
+        });
+
+        if (!valido || !fechasValidas) {
+            throw new Error("El archivo contiene miniaturas con datos incorrectos.");
+        }
+
+        // PEDIR CONFIRMACIÓN
+        const confirmar = confirm(
+            "¿Quieres sustituir tu colección actual por la colección importada?"
+        );
+
+        if (!confirmar) return;
+
+        // SUSTITUIR COLECCIÓN
+        miniaturas = datos;
+
+        // GUARDAR Y ACTUALIZAR
+        guardar();
+        mostrar();
+
+        alert("Colección importada correctamente.");
+
+    } catch (error) {
+        alert("No se pudo importar la colección: " + error.message);
+        console.error(error);
+    } finally {
+        event.target.value = "";
+    }
+}
 
 // GUARDAR LA CONVERSIÓN DE LOS DATOS ANTIGUOS
 
@@ -557,4 +961,12 @@ if (datosGuardados.some((miniatura) => typeof miniatura === "string")) {
 
 // INICIAR APLICACIÓN
 
-mostrar();
+async function iniciarAplicacion() {
+
+    await recuperarCarpetaImagenes();
+
+    mostrar();
+
+}
+
+iniciarAplicacion();

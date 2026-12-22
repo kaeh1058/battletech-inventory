@@ -15,7 +15,31 @@
 
 <body>
 
+    <div class="cabecera">
+
     <h1>BattleTech Inventory</h1>
+
+    <div class="zona-copias">
+
+        <button onclick="exportarColeccion()">
+            Exportar colección
+        </button>
+
+        <button onclick="document.getElementById('archivo-importacion').click()">
+            Importar colección
+        </button>
+
+        <input
+            id="archivo-importacion"
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onchange="importarColeccion(event)"
+        >
+
+    </div>
+
+</div>
 
     <p>Inventario personal de miniaturas</p>
 
@@ -60,6 +84,9 @@
 
         <input id="faccion" type="text" placeholder="Facción...">
 
+        <input id="fecha-inicio" type="date" title="Fecha de inicio de pintura">
+
+        <input id="fecha-fin" type="date" title="Fecha de finalización de pintura">
         <label for="imagen" class="boton-imagen">
             Elegir fotografía
 
@@ -75,8 +102,12 @@
         <img id="vista-previa" alt="Vista previa de la miniatura"
             style="display: none; max-width: 200px; margin-top: 10px;">
 
-        <button onclick="anadirMiniatura()">
+        <button id="boton-anadir" onclick="anadirMiniatura()">
             Añadir miniatura
+        </button>
+
+        <button id="boton-cancelar" onclick="cancelarEdicion()" hidden>
+            Cancelar edición
         </button>
 
     </div>
