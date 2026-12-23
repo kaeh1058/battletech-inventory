@@ -161,7 +161,11 @@ function mostrar() {
 
             const variante = document.createElement("p");
 
-            variante.textContent = "Variante: " + miniatura.variante;
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Variante: ";
+
+            variante.appendChild(etiqueta);
+            variante.appendChild(document.createTextNode(miniatura.variante));
 
             informacion.appendChild(variante);
 
@@ -173,7 +177,11 @@ function mostrar() {
 
             const tonelaje = document.createElement("p");
 
-            tonelaje.textContent = "Tonelaje: " + miniatura.tonelaje + " t";
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Tonelaje: ";
+
+            tonelaje.appendChild(etiqueta);
+            tonelaje.appendChild(document.createTextNode(miniatura.tonelaje + " t"));
 
             informacion.appendChild(tonelaje);
 
@@ -185,7 +193,11 @@ function mostrar() {
 
             const clase = document.createElement("p");
 
-            clase.textContent = "Clase: " + miniatura.clase;
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Clase: ";
+
+            clase.appendChild(etiqueta);
+            clase.appendChild(document.createTextNode(miniatura.clase));
 
             informacion.appendChild(clase);
 
@@ -197,7 +209,11 @@ function mostrar() {
 
             const faccion = document.createElement("p");
 
-            faccion.textContent = "Facción: " + miniatura.faccion;
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Facción: ";
+
+            faccion.appendChild(etiqueta);
+            faccion.appendChild(document.createTextNode(miniatura.faccion));
 
             informacion.appendChild(faccion);
 
@@ -209,7 +225,11 @@ function mostrar() {
 
             const unidad = document.createElement("p");
 
-            unidad.textContent = "Unidad: " + miniatura.unidad;
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Unidad: ";
+
+            unidad.appendChild(etiqueta);
+            unidad.appendChild(document.createTextNode(miniatura.unidad));
 
             informacion.appendChild(unidad);
 
@@ -218,17 +238,37 @@ function mostrar() {
         // FECHA DE INICIO DE PINTURA
 
         if (miniatura.fechaInicio) {
+
             const fechaInicio = document.createElement("p");
-            fechaInicio.textContent = "Inicio de pintura: " + formatearFecha(miniatura.fechaInicio);
+
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Inicio de pintura: ";
+
+            fechaInicio.appendChild(etiqueta);
+            fechaInicio.appendChild(
+                document.createTextNode(formatearFecha(miniatura.fechaInicio))
+            );
+
             informacion.appendChild(fechaInicio);
+
         }
 
         // FECHA DE FINALIZACIÓN DE PINTURA
 
         if (miniatura.fechaFin) {
+
             const fechaFin = document.createElement("p");
-            fechaFin.textContent = "Fin de pintura: " + formatearFecha(miniatura.fechaFin);
+
+            const etiqueta = document.createElement("strong");
+            etiqueta.textContent = "Fin de pintura: ";
+
+            fechaFin.appendChild(etiqueta);
+            fechaFin.appendChild(
+                document.createTextNode(formatearFecha(miniatura.fechaFin))
+            );
+
             informacion.appendChild(fechaFin);
+
         }
 
         // ZONA DE ACCIONES
