@@ -203,6 +203,18 @@ function mostrar() {
 
         }
 
+        // UNIDAD
+
+        if (miniatura.unidad) {
+
+            const unidad = document.createElement("p");
+
+            unidad.textContent = "Unidad: " + miniatura.unidad;
+
+            informacion.appendChild(unidad);
+
+        }
+
         // FECHA DE INICIO DE PINTURA
 
         if (miniatura.fechaInicio) {
@@ -327,6 +339,8 @@ function editarMiniatura(id) {
 
     document.getElementById("faccion").value = miniatura.faccion || "";
 
+    document.getElementById("unidad").value = miniatura.unidad || "";
+
     document.getElementById("fecha-inicio").value = miniatura.fechaInicio || "";
 
     document.getElementById("fecha-fin").value = miniatura.fechaFin || "";
@@ -357,6 +371,7 @@ function cancelarEdicion() {
     document.getElementById("tonelaje").value = "";
     document.getElementById("clase").value = "";
     document.getElementById("faccion").value = "";
+    document.getElementById("unidad").value = "";
     document.getElementById("fecha-inicio").value = "";
     document.getElementById("fecha-fin").value = "";
     document.getElementById("imagen").value = "";
@@ -596,6 +611,8 @@ async function anadirMiniatura() {
 
     const faccion = document.getElementById("faccion").value.trim();
 
+    const unidad = document.getElementById("unidad").value;
+
     const fechaInicio = document.getElementById("fecha-inicio").value;
 
     const fechaFin = document.getElementById("fecha-fin").value;
@@ -641,6 +658,7 @@ async function anadirMiniatura() {
         miniatura.tonelaje = tonelaje;
         miniatura.clase = clase;
         miniatura.faccion = faccion;
+        miniatura.unidad = unidad;
         miniatura.fechaInicio = fechaInicio;
         miniatura.fechaFin = fechaFin;
 
@@ -659,6 +677,7 @@ async function anadirMiniatura() {
             tonelaje: tonelaje,
             clase: clase,
             faccion: faccion,
+            unidad: unidad,
             imagen: rutaImagen,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin
@@ -696,6 +715,8 @@ async function anadirMiniatura() {
     document.getElementById("clase").value = "";
 
     document.getElementById("faccion").value = "";
+
+    document.getElementById("unidad").value = "";
 
     document.getElementById("fecha-inicio").value = "";
 
@@ -893,6 +914,7 @@ async function importarColeccion(event) {
             (miniatura.tonelaje === undefined || typeof miniatura.tonelaje === "string") &&
             (miniatura.clase === undefined || typeof miniatura.clase === "string") &&
             (miniatura.faccion === undefined || typeof miniatura.faccion === "string") &&
+            (miniatura.unidad === undefined || typeof miniatura.unidad === "string") &&
             (miniatura.imagen === undefined || typeof miniatura.imagen === "string") &&
             (miniatura.fechaInicio === undefined ||
                 typeof miniatura.fechaInicio === "string") &&
@@ -934,7 +956,18 @@ async function importarColeccion(event) {
         if (!confirmar) return;
 
         // SUSTITUIR COLECCIÓN
-        miniaturas = datos;
+        miniaturas = datos.map((miniatura) => ({
+            id: miniatura.id,
+            nombre: miniatura.nombre,
+            variante: miniatura.variante || "",
+            tonelaje: miniatura.tonelaje || "",
+            clase: miniatura.clase || "",
+            faccion: miniatura.faccion || "",
+            unidad: miniatura.unidad || "",
+            imagen: miniatura.imagen || "",
+            fechaInicio: miniatura.fechaInicio || "",
+            fechaFin: miniatura.fechaFin || ""
+        }));
 
         // GUARDAR Y ACTUALIZAR
         guardar();
