@@ -206,6 +206,10 @@ let archivosSeleccionados = [];
 // RECORDAR LA FOTOGRAFÍA MOSTRADA EN CADA MINIATURA
 let indicesFotografias = {};
 
+// DATOS DE LA FOTOGRAFÍA MOSTRADA EN EL VISOR
+let fotografiasVisor = [];
+let indiceVisor = 0;
+
 // GUARDAR DATOS
 
 function guardar() {
@@ -302,6 +306,17 @@ function mostrar() {
 
         imagen.alt = miniatura.nombre;
         imagen.className = "imagen-miniatura";
+
+        // ABRIR EL VISOR AL PULSAR LA FOTOGRAFÍA
+        imagen.style.cursor = "zoom-in";
+
+        imagen.addEventListener("click", function () {
+
+            console.log("CLIC EN FOTOGRAFÍA DETECTADO");
+
+            abrirVisor(fotografias, indice);
+
+        });
 
         galeria.appendChild(imagen);
 
@@ -674,6 +689,17 @@ function mostrar() {
 
         imagen.alt = miniatura.nombre;
         imagen.className = "imagen-miniatura";
+
+        // ABRIR EL VISOR AL PULSAR LA FOTOGRAFÍA
+        imagen.style.cursor = "zoom-in";
+
+        imagen.addEventListener("click", function () {
+
+            console.log("CLIC EN FOTOGRAFÍA DETECTADO");
+
+            abrirVisor(fotografias, indice);
+
+        });
 
         galeria.appendChild(imagen);
 
@@ -2148,6 +2174,105 @@ if (datosGuardados.some((miniatura) => typeof miniatura === "string")) {
 
 }
 
+// ABRIR EL VISOR AMPLIADO DE FOTOGRAFÍAS
+
+function abrirVisor(fotografias, indiceInicial) {
+
+    const visor = document.getElementById("visor-fotografias");
+    const imagenAmpliada = document.getElementById("imagen-ampliada");
+
+    // GUARDAR LAS FOTOGRAFÍAS Y EL ÍNDICE ACTUAL
+    fotografiasVisor = fotografias;
+    indiceVisor = indiceInicial;
+
+    // MOSTRAR LA FOTOGRAFÍA SELECCIONADA
+    imagenAmpliada.src = fotografiasVisor[indiceVisor];
+
+    // ACTUALIZAR EL CONTADOR
+    actualizarVisor();
+
+    // MOSTRAR EL VISOR
+    visor.hidden = false;
+
+}
+
+// ACTUALIZAR EL CONTENIDO DEL VISOR
+
+function actualizarVisor() {
+
+    const imagenAmpliada = document.getElementById("imagen-ampliada");
+    const contador = document.getElementById("contador-visor");
+    const anterior = document.getElementById("visor-anterior");
+    const siguiente = document.getElementById("visor-siguiente");
+
+    // MOSTRAR LA FOTOGRAFÍA ACTUAL
+    imagenAmpliada.src = fotografiasVisor[indiceVisor];
+
+    // ACTUALIZAR EL CONTADOR
+    contador.textContent =
+        (indiceVisor + 1) + " / " + fotografiasVisor.length;
+
+    // ACTIVAR O DESACTIVAR LAS FLECHAS
+    anterior.disabled = indiceVisor === 0;
+    siguiente.disabled = indiceVisor === fotografiasVisor.length - 1;
+
+}
+
+// NAVEGACIÓN ENTRE FOTOGRAFÍAS DEL VISOR
+
+document.getElementById("visor-anterior").addEventListener("click", function () {
+
+    if (indiceVisor > 0) {
+        indiceVisor--;
+        actualizarVisor();
+    }
+
+});
+
+document.getElementById("visor-siguiente").addEventListener("click", function () {
+
+    if (indiceVisor < fotografiasVisor.length - 1) {
+        indiceVisor++;
+        actualizarVisor();
+    }
+
+});
+
+// CERRAR EL VISOR DE FOTOGRAFÍAS
+
+function cerrarVisor() {
+
+    const visor = document.getElementById("visor-fotografias");
+
+    visor.hidden = true;
+
+    document.getElementById("imagen-ampliada").src = "";
+
+}
+
+// CERRAR CON EL BOTÓN X
+
+document.getElementById("cerrar-visor").addEventListener("click", cerrarVisor);
+
+// CERRAR AL PULSAR FUERA DE LA FOTOGRAFÍA
+
+document.getElementById("visor-fotografias").addEventListener("click", function (event) {
+
+    if (event.target === this) {
+        cerrarVisor();
+    }
+
+});
+
+// CERRAR CON LA TECLA ESC
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape") {
+        cerrarVisor();
+    }
+
+});
 
 // INICIAR APLICACIÓN
 
