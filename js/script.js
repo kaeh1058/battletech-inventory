@@ -203,6 +203,9 @@ let miniaturas = datosGuardados.map((miniatura) => {
 // FOTOGRAFÍAS PENDIENTES DE GUARDAR
 let archivosSeleccionados = [];
 
+// RECORDAR LA FOTOGRAFÍA MOSTRADA EN CADA MINIATURA
+let indicesFotografias = {};
+
 // GUARDAR DATOS
 
 function guardar() {
@@ -275,11 +278,24 @@ function mostrar() {
         informacion.appendChild(titulo);
 
 
-        // FOTOGRAFÍA PRINCIPAL O IMAGEN PREDETERMINADA
+        // GALERÍA DE FOTOGRAFÍAS
+        const galeria = document.createElement("div");
+        galeria.className = "galeria-miniatura";
+
         const imagen = document.createElement("img");
 
-        if (miniatura.imagenes && miniatura.imagenes.length > 0) {
-            imagen.src = miniatura.imagenes[0];
+        const fotografias = miniatura.imagenes || [];
+
+        let indice = indicesFotografias[miniatura.id] || 0;
+
+        // Evitar índices fuera del rango si cambia la galería
+        if (indice >= fotografias.length) {
+            indice = 0;
+            indicesFotografias[miniatura.id] = 0;
+        }
+
+        if (fotografias.length > 0) {
+            imagen.src = fotografias[indice];
         } else {
             imagen.src = "images/imagen-predeterminada.webp";
         }
@@ -287,7 +303,62 @@ function mostrar() {
         imagen.alt = miniatura.nombre;
         imagen.className = "imagen-miniatura";
 
-        elemento.appendChild(imagen);
+        galeria.appendChild(imagen);
+
+        // NAVEGACIÓN ENTRE FOTOGRAFÍAS
+        if (fotografias.length > 1) {
+
+            const navegacion = document.createElement("div");
+            navegacion.className = "navegacion-fotografias";
+
+            const anterior = document.createElement("button");
+            anterior.type = "button";
+            anterior.className = "flecha-fotografia";
+            anterior.textContent = "‹";
+
+            const contadorFotos = document.createElement("span");
+            contadorFotos.className = "contador-fotografias";
+
+            const siguiente = document.createElement("button");
+            siguiente.type = "button";
+            siguiente.className = "flecha-fotografia";
+            siguiente.textContent = "›";
+
+            function actualizarGaleria() {
+                imagen.src = fotografias[indice];
+                contadorFotos.textContent =
+                    (indice + 1) + " / " + fotografias.length;
+
+                anterior.disabled = indice === 0;
+                siguiente.disabled = indice === fotografias.length - 1;
+
+                indicesFotografias[miniatura.id] = indice;
+            }
+
+            anterior.onclick = function () {
+                if (indice > 0) {
+                    indice--;
+                    actualizarGaleria();
+                }
+            };
+
+            siguiente.onclick = function () {
+                if (indice < fotografias.length - 1) {
+                    indice++;
+                    actualizarGaleria();
+                }
+            };
+
+            navegacion.appendChild(anterior);
+            navegacion.appendChild(contadorFotos);
+            navegacion.appendChild(siguiente);
+
+            galeria.appendChild(navegacion);
+
+            actualizarGaleria();
+        }
+
+        elemento.appendChild(galeria);
 
 
         // VARIANTE
@@ -581,11 +652,22 @@ function mostrar() {
         informacion.appendChild(titulo);
 
 
-        // FOTOGRAFÍA PRINCIPAL O IMAGEN PREDETERMINADA
-        const imagen = document.createElement("img");
+        // GALERÍA DE FOTOGRAFÍAS
+        const galeria = document.createElement("div");
+        galeria.className = "galeria-miniatura";
 
-        if (miniatura.imagenes && miniatura.imagenes.length > 0) {
-            imagen.src = miniatura.imagenes[0];
+        const imagen = document.createElement("img");
+        const fotografias = miniatura.imagenes || [];
+
+        let indice = indicesFotografias[miniatura.id] || 0;
+
+        if (indice >= fotografias.length) {
+            indice = 0;
+            indicesFotografias[miniatura.id] = 0;
+        }
+
+        if (fotografias.length > 0) {
+            imagen.src = fotografias[indice];
         } else {
             imagen.src = "images/imagen-predeterminada.webp";
         }
@@ -593,7 +675,62 @@ function mostrar() {
         imagen.alt = miniatura.nombre;
         imagen.className = "imagen-miniatura";
 
-        elemento.appendChild(imagen);
+        galeria.appendChild(imagen);
+
+        // NAVEGACIÓN ENTRE FOTOGRAFÍAS
+        if (fotografias.length > 1) {
+
+            const navegacion = document.createElement("div");
+            navegacion.className = "navegacion-fotografias";
+
+            const anterior = document.createElement("button");
+            anterior.type = "button";
+            anterior.className = "flecha-fotografia";
+            anterior.textContent = "‹";
+
+            const contadorFotos = document.createElement("span");
+            contadorFotos.className = "contador-fotografias";
+
+            const siguiente = document.createElement("button");
+            siguiente.type = "button";
+            siguiente.className = "flecha-fotografia";
+            siguiente.textContent = "›";
+
+            function actualizarGaleria() {
+                imagen.src = fotografias[indice];
+                contadorFotos.textContent =
+                    (indice + 1) + " / " + fotografias.length;
+
+                anterior.disabled = indice === 0;
+                siguiente.disabled = indice === fotografias.length - 1;
+
+                indicesFotografias[miniatura.id] = indice;
+            }
+
+            anterior.onclick = function () {
+                if (indice > 0) {
+                    indice--;
+                    actualizarGaleria();
+                }
+            };
+
+            siguiente.onclick = function () {
+                if (indice < fotografias.length - 1) {
+                    indice++;
+                    actualizarGaleria();
+                }
+            };
+
+            navegacion.appendChild(anterior);
+            navegacion.appendChild(contadorFotos);
+            navegacion.appendChild(siguiente);
+
+            galeria.appendChild(navegacion);
+
+            actualizarGaleria();
+        }
+
+        elemento.appendChild(galeria);
 
 
         // VARIANTE
