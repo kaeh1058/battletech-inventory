@@ -9,6 +9,10 @@
 
     <link rel="stylesheet" href="css/style.css">
 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+    <script src="js/camospecs-data.js" defer></script>
+
     <script src="js/script.js" defer></script>
 
 </head>
@@ -17,35 +21,36 @@
 
     <div class="cabecera">
 
-    <h1>BattleTech Inventory</h1>
+        <h1>BattleTech Inventory</h1>
 
-    <div class="zona-copias">
+        <div class="zona-copias">
 
-        <button onclick="exportarColeccion()">
-            Exportar colección
-        </button>
+            <button onclick="exportarColeccion()">
+                Exportar colección
+            </button>
 
-        <button onclick="document.getElementById('archivo-importacion').click()">
-            Importar colección
-        </button>
+            <button onclick="document.getElementById('archivo-importacion').click()">
+                Importar colección
+            </button>
 
-        <input
-            id="archivo-importacion"
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onchange="importarColeccion(event)"
-        >
+            <input id="archivo-importacion" type="file" accept=".json,application/json" hidden
+                onchange="importarColeccion(event)">
+
+        </div>
 
     </div>
 
-</div>
+    <p>Introducir datos de la nueva miniatura</p>
 
-    <p>Inventario personal de miniaturas</p>
+    <!-- POSICIÓN ORIGINAL DEL FORMULARIO -->
+    <span id="posicion-formulario"></span>
 
-    <div class="formulario">
+    <!-- FORMULARIO DE ALTA Y EDICIÓN -->
+    <div id="formulario" class="formulario">
 
         <input id="nombre" type="text" placeholder="Nombre del mech...">
+
+        <div id="resultados-sarna" class="resultados-sarna"></div>
 
         <input id="variante" type="text" placeholder="Variante (ej. AS7-D)">
 
@@ -82,9 +87,21 @@
 
         </select>
 
-        <input id="faccion" type="text" placeholder="Facción...">
+        <select id="faccion">
+            <option value="">Facción...</option>
+        </select>
 
-        <input id="unidad" type="text" placeholder="Unidad...">
+        <select id="unidad" disabled>
+            <option value="">Selecciona una facción...</option>
+        </select>
+
+        <!-- ORIGEN DE LA MINIATURA -->
+        <select id="origen">
+            <option value="">Origen...</option>
+            <option value="3D printed">3D printed</option>
+            <option value="Catalyst Game Labs">Catalyst Game Labs</option>
+            <option value="Ral Partha">Ral Partha</option>
+        </select>
 
         <input id="fecha-inicio" type="date" title="Fecha de inicio de pintura">
 
@@ -98,11 +115,30 @@
             Seleccionar carpeta
         </button>
 
-        <input id="imagen" type="file" accept="image/jpeg, image/png, image/webp" onchange="previsualizarImagen()"
-            hidden>
+        <!-- SELECTOR DE VARIAS FOTOGRAFÍAS -->
+        <input id="imagen" type="file" accept="image/jpeg, image/png, image/webp" multiple
+            onchange="previsualizarImagen()" hidden>
 
-        <img id="vista-previa" alt="Vista previa de la miniatura"
-            style="display: none; max-width: 200px; margin-top: 10px;">
+        <!-- ORGANIZADOR DE FOTOGRAFÍAS -->
+        <div id="organizador-fotografias" style="display: none;">
+
+            <h3>Ordenar fotografías</h3>
+
+            <p>La primera fotografía será la principal.</p>
+
+            <!-- AÑADIR NUEVAS FOTOGRAFÍAS -->
+            <button type="button" id="anadir-fotografias"
+                onclick="document.getElementById('nuevas-fotografias').click()">
+                ➕ Añadir fotografías
+            </button>
+
+            <input type="file" id="nuevas-fotografias" accept="image/jpeg, image/png, image/webp" multiple hidden
+                onchange="anadirFotografiasSeleccionadas()">
+
+            <!-- LISTA DE FOTOGRAFÍAS -->
+            <div id="lista-fotografias"></div>
+
+        </div>
 
         <button id="boton-anadir" onclick="anadirMiniatura()">
             Añadir miniatura
